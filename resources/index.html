@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resource Hub - UIU Research Portal</title>
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/animations.css">
+<style>
+.resource-card { background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-xl);padding:var(--space-5);transition:all var(--dur-mid) var(--ease);display:flex;flex-direction:column;gap:var(--space-3); }
+.resource-card:hover { border-color:var(--border-hover);box-shadow:var(--shadow-accent);transform:translateY(-3px); }
+.resource-type-icon { width:46px;height:46px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0; }
+.star-rating { color:var(--orange);font-size:.85rem; }
+.cat-btn { background:var(--bg-input);border:1px solid var(--border-card);border-radius:var(--radius-full);padding:8px 18px;font-size:.8rem;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all var(--dur-fast);white-space:nowrap; }
+.cat-btn:hover,.cat-btn.active { background:var(--accent-glow);color:var(--accent);border-color:var(--border-hover); }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="app-shell">
+  <div id="sidebarMount"></div>
+  <div class="main-content">
+    <div id="topbarMount"></div>
+    <div class="page-content page-enter">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-4);">
+          <div>
+            <h2>Research Resource Hub</h2>
+            <p>Discover and share academic papers, PDFs, and study materials</p>
+          </div>
+          <button class="btn btn-primary" data-modal-open="uploadModal">Upload Resource</button>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div style="display:flex;gap:var(--space-4);margin-bottom:var(--space-5);flex-wrap:wrap;">
+        <div class="search-bar" style="flex:1;max-width:500px;">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input type="text" placeholder="Search resources, topics, authors..." id="resourceSearch">
+        </div>
+        <select class="form-input" style="width:auto;">
+          <option>Sort: Most Downloaded</option>
+          <option>Sort: Highest Rated</option>
+          <option>Sort: Newest</option>
+        </select>
+      </div>
+
+      <!-- Category pills -->
+      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-6);" id="catPills">
+        <button class="cat-btn active" data-cat="all">All Resources</button>
+        <button class="cat-btn" data-cat="AI/ML">AI / ML</button>
+        <button class="cat-btn" data-cat="NLP">NLP</button>
+        <button class="cat-btn" data-cat="Web Dev">Web Dev</button>
+        <button class="cat-btn" data-cat="EEE">EEE</button>
+        <button class="cat-btn" data-cat="CS">CS</button>
+        <button class="cat-btn" data-cat="Statistics">Statistics</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row mb-6">
+        <div class="stat-card">
+          <div class="stat-card-icon accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="850">0</div>
+          <div class="stat-label">Total Resources</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="12400">0</div>
+          <div class="stat-label">Total Downloads</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="420">0</div>
+          <div class="stat-label">Contributors</div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card mb-6" style="background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,58,237,.08));border-color:var(--border-hover);">
+        <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);">
+          <span style="font-size:1.5rem;"></span>
+          <div><div class="card-title">Recommended for You</div><div style="font-size:.8rem;color:var(--text-muted);">Based on your interests in AI & Healthcare</div></div>
+        </div>
+        <div style="display:flex;gap:var(--space-3);overflow-x:auto;padding-bottom:var(--space-2);" id="recommended"></div>
+      </div>
+
+      <!-- Resource grid -->
+      <div class="grid-3" id="resourceGrid"></div>
+
+    </div>
+  </div>
+</div>
+
+      <!-- Upload Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">Upload Resource</div><span class="modal-close" data-modal-close="uploadModal">&times;</span></div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-5);">
+      <div class="upload-zone" id="resDropZone" onclick="document.getElementById('resFileInput').click()" style="cursor:pointer;">
+        <input type="file" id="resFileInput" accept=".pdf,.docx,.pptx,.doc,.ppt,.txt,.md,.zip,.xlsx" style="display:none;" onchange="handleResFile(this)">
+        <div class="upload-icon">📄</div>
+        <div style="font-weight:600;margin-bottom:4px;">Click or drag file here</div>
+        <div style="font-size:.8rem;color:var(--text-muted);">PDF, DOCX, PPTX, TXT — Max 50MB</div>
+        <div id="resFileName" style="font-size:.8rem;color:var(--accent);margin-top:8px;"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Title *</label><input class="form-input" id="resTitleInput" placeholder="Resource title (required)"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group"><label class="form-label">Type</label><select class="form-input" id="resTypeSelect"><option>Paper</option><option>Study Material</option><option>PDF</option><option>Tutorial</option></select></div>
+        <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="resCatSelect"><option>AI/ML</option><option>NLP</option><option>Web Dev</option><option>EEE</option><option>Statistics</option><option>General</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Tags <span style="color:var(--text-muted);">(comma-separated)</span></label><input class="form-input" id="resTagsInput" placeholder="e.g. Deep Learning, CNN, Healthcare"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close="uploadModal">Cancel</button>
+      <button class="btn btn-primary" id="resUploadBtn" onclick="uploadResource()">Upload</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+const API = '/uiu-portal/api';
+document.getElementById('sidebarMount').outerHTML = buildSidebar('resources');
+document.getElementById('topbarMount').outerHTML  = buildTopbar('Resource Hub','resources');
+
+// ── Drag & Drop ───────────────────────────────────────────────
+const resZone = document.getElementById('resDropZone');
+resZone.addEventListener('dragover', e => { e.preventDefault(); resZone.style.borderColor='var(--accent)'; resZone.style.background='var(--accent-glow)'; });
+resZone.addEventListener('dragleave',() => { resZone.style.borderColor=''; resZone.style.background=''; });
+resZone.addEventListener('drop', e => {
+  e.preventDefault(); resZone.style.borderColor=''; resZone.style.background='';
+  const f = e.dataTransfer.files[0];
+  if (f) { const dt = new DataTransfer(); dt.items.add(f); document.getElementById('resFileInput').files = dt.files; handleResFile(document.getElementById('resFileInput')); }
+});
+
+const typeIcons = {
+  Paper: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  'Study Material': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  PDF: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  Tutorial: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
+};
+const typeColors = { Paper:'accent', 'Study Material':'purple', PDF:'green', Tutorial:'teal' };
+
+let currentCat = 'all', currentSort = 'downloads', searchQ = '';
+
+async function loadResources() {
+  const grid = document.getElementById('resourceGrid');
+  grid.innerHTML = '<div style="grid-column:1/-1;padding:var(--space-8);text-align:center;color:var(--text-muted);">Loading resources...</div>';
+
+  const params = new URLSearchParams();
+  if (searchQ)              params.set('search', searchQ);
+  if (currentCat !== 'all') params.set('category', currentCat);
+  params.set('sort', currentSort);
+
+  try {
+    const res  = await fetch(`${API}/resources/index.php?${params}`, { credentials:'include' });
+    if (res.status === 401) { window.location.href = '/uiu-portal/auth/login.html'; return; }
+    const json = await res.json();
+    if (!json.success) return;
+
+    const { items, stats } = json.data;
+
+    // Update stats
+    const counters = document.querySelectorAll('[data-count]');
+    if (counters[0]) counters[0].setAttribute('data-count', stats.total || 0);
+    if (counters[1]) counters[1].setAttribute('data-count', stats.total_downloads || 0);
+    if (counters[2]) counters[2].setAttribute('data-count', stats.contributors || 0);
+    Counter.initAll();
+
+    // Recommended strip (first 3)
+    const rec = document.getElementById('recommended');
+    rec.innerHTML = (items || []).slice(0,3).map(r => `
+      <div style="min-width:220px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-md);padding:var(--space-4);flex-shrink:0;">
+        <div style="font-weight:600;font-size:.85rem;margin-bottom:4px;">${r.title.length > 40 ? r.title.slice(0,40)+'...' : r.title}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);">${r.download_count} downloads &middot; &#9733;${Number(r.rating||0).toFixed(1)}</div>
+        <button class="btn btn-ghost btn-sm mt-3" onclick="downloadResource(${r.id},'${r.title}')" style="width:100%;">Download</button>
+      </div>`).join('');
+
+    renderResources(items || []);
+  } catch(e) {
+    grid.innerHTML = '<p class="text-muted" style="padding:var(--space-6);">Connection error.</p>';
+  }
+}
+
+function renderResources(list) {
+  const grid = document.getElementById('resourceGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:var(--space-10);text-align:center;color:var(--text-muted);">No resources found.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(r => {
+    const color = typeColors[r.type] || 'accent';
+    const tags  = (r.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+    const stars = Math.round(r.rating || 0);
+    return `
+    <div class="resource-card reveal">
+      <div style="display:flex;align-items:flex-start;gap:var(--space-3);">
+        <div class="resource-type-icon" style="background:var(--${color}-glow,rgba(79,142,247,.1));color:var(--${color});">${typeIcons[r.type] || typeIcons.PDF}</div>
+        <div style="flex:1;min-width:0;">
+          <span class="badge badge-${color} mb-1">${r.type}</span>
+          <div style="font-weight:600;font-size:.95rem;line-height:1.3;">${r.title}</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px;">By ${r.author || 'Unknown'} &middot; ${r.category}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${tags}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div><span class="star-rating">${'&#9733;'.repeat(stars)}${'&#9734;'.repeat(5-stars)}</span> <span style="font-size:.75rem;color:var(--text-muted);">${Number(r.rating||0).toFixed(1)}</span></div>
+        <span style="font-size:.75rem;color:var(--text-muted);"> ${r.download_count} &middot; ${r.size}</span>
+      </div>
+      <div style="display:flex;gap:var(--space-2);margin-top:auto;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="downloadResource(${r.id},'${r.title}')"> Download</button>
+        <button class="btn btn-ghost btn-sm" onclick="Toast.show('Saved to bookmarks!','success')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+      </div>
+    </div>`;
+  }).join('');
+  ScrollReveal.init();
+}
+
+async function downloadResource(id, title) {
+  Toast.show('Downloading ' + title + '...', 'info');
+  // Increment download count
+  try {
+    await fetch(`${API}/resources/index.php?action=download&id=${id}`, { credentials:'include' });
+  } catch(e) {}
+}
+
+// Category filter
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    loadResources();
+  });
+});
+
+// Sort
+document.querySelector('select').addEventListener('change', function() {
+  const map = { 'Sort: Most Downloaded':'downloads', 'Sort: Highest Rated':'rating', 'Sort: Newest':'newest' };
+  currentSort = map[this.value] || 'downloads';
+  loadResources();
+});
+
+// Search with debounce
+let searchTimer;
+document.getElementById('resourceSearch').addEventListener('input', function() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { searchQ = this.value.trim(); loadResources(); }, 350);
+});
+
+// Handle file selection preview
+function handleResFile(input) {
+  const file = input.files[0];
+  if (file) {
+    document.getElementById('resFileName').textContent = '✓ ' + file.name + ' (' + (file.size/1024/1024).toFixed(2) + ' MB)';
+  }
+}
+
+// Upload resource with optional file
+async function uploadResource() {
+  const title    = document.getElementById('resTitleInput')?.value?.trim();
+  const type     = document.getElementById('resTypeSelect')?.value;
+  const category = document.getElementById('resCatSelect')?.value;
+  const tagsRaw  = document.getElementById('resTagsInput')?.value || '';
+  const tags     = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+  const fileInput = document.getElementById('resFileInput');
+  const file      = fileInput?.files[0];
+
+  if (!title) { Toast.show('Please enter a resource title.', 'error'); return; }
+
+  const btn = document.getElementById('resUploadBtn');
+  btn.innerHTML = '<span class="spinner"></span> Uploading…'; btn.disabled = true;
+
+  try {
+    let res;
+    if (file) {
+      const fd = new FormData();
+      fd.append('title', title); fd.append('type', type);
+      fd.append('category', category); fd.append('tags', JSON.stringify(tags));
+      fd.append('file', file);
+      res = await fetch(API + '/resources/index.php', { method:'POST', credentials:'include', body: fd });
+    } else {
+      res = await fetch(API + '/resources/index.php', {
+        method:'POST', credentials:'include',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ title, type, category, tags })
+      });
+    }
+    const json = await res.json();
+    if (json.success) {
+      Modal.close('uploadModal');
+      Toast.show('Resource uploaded! +20 reputation points.', 'success');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('resFileName').textContent = '';
+      document.getElementById('resTitleInput').value = '';
+      loadResources();
+    } else {
+      Toast.show(json.message || 'Upload failed.', 'error');
+    }
+  } catch(e) {
+    Toast.show('Connection error. Make sure you are logged in.', 'error');
+  } finally {
+    btn.innerHTML = 'Upload'; btn.disabled = false;
+  }
+}
+
+loadResources();
+</script>
+</body>
+</html>

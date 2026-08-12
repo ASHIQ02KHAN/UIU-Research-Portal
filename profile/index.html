@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — UIU Research Portal</title>
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/animations.css">
+<style>
+
+.profile-cover { height:200px;background:linear-gradient(135deg,var(--primary) 0%,#1a2080 40%,#2d1b69 100%);border-radius:var(--radius-xl);position:relative;margin-bottom:80px; }
+.profile-avatar-wrap { position:absolute;bottom:-56px;left:var(--space-8);right:var(--space-8);display:flex;align-items:flex-end;gap:var(--space-4); }
+.profile-avatar { width:112px;height:112px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:2.5rem;color:#fff;border:4px solid var(--bg-base);box-shadow:var(--shadow-lg); }
+.profile-header-info { padding-bottom:8px; }
+.profile-grid { display:grid;grid-template-columns:320px 1fr;gap:var(--space-6); }
+@media(max-width:1000px){.profile-grid{grid-template-columns:1fr;}}
+.skill-cloud { display:flex;flex-wrap:wrap;gap:8px; }
+.badge-grid  { display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--space-3); }
+.badge-item  { background:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-md);padding:var(--space-4);text-align:center;transition:all var(--dur-mid); }
+.badge-item.earned { border-color:var(--border-hover);background:var(--bg-card); }
+.badge-item:hover  { transform:translateY(-2px); }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="app-shell">
+  <div id="sidebarMount"></div>
+  <div class="main-content">
+    <div id="topbarMount"></div>
+    <div class="page-content page-enter">
+
+      <div class="profile-cover" id="profileCoverDiv">
+        <input type="file" id="coverInput" accept="image/*" style="display:none;" onchange="uploadImageImmediate(this, 'cover')">
+        <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="uploadImageImmediate(this, 'avatar')">
+        <div class="hero-bg-orb blue" style="opacity:.4;"></div>
+        <div class="profile-avatar-wrap">
+          <div style="position:relative;display:inline-block;">
+            <div class="profile-avatar" id="profInitials">...</div>
+            <button onclick="document.getElementById('avatarInput').click()" style="position:absolute;bottom:2px;right:2px;width:28px;height:28px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-base);display:flex;align-items:center;justify-content:center;cursor:pointer;" title="Change photo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" width="12" height="12"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+          <div class="profile-header-info" style="display:flex; justify-content:space-between; align-items:flex-end; width:100%;">
+            <div>
+              <h3 style="color:var(--text-primary);" id="profName">Loading...</h3>
+              <div style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;">
+                <span class="badge badge-accent">Active Researcher</span>
+                <span style="font-size:.8rem;color:var(--text-secondary);" id="profSub"></span>
+              </div>
+            </div>
+            <div style="display:flex;gap:var(--space-2);margin-right:var(--space-6);align-items:center;">
+              <button onclick="document.getElementById('coverInput').click()" class="btn btn-ghost btn-sm" style="color:var(--text-secondary);border-color:var(--border-card);font-size:.75rem;">📷 Cover</button>
+              <button class="btn btn-primary btn-sm" onclick="Modal.open('editProfileModal')">Edit Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <!-- Left sidebar -->
+        <div style="display:flex;flex-direction:column;gap:var(--space-5);">
+          <div class="card">
+            <div class="card-title mb-4">About</div>
+            <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.7;" id="profBio">No bio provided.</p>
+            <div class="divider"></div>
+            <div style="display:flex;flex-direction:column;gap:var(--space-3);">
+              <div style="font-size:.875rem;color:var(--text-secondary);" id="profDept"></div>
+              <div style="font-size:.875rem;color:var(--text-secondary);" id="profYear"></div>
+              <div style="font-size:.875rem;color:var(--text-secondary);" id="profEmail"></div>
+              <div style="font-size:.875rem;color:var(--accent);font-weight:600;" id="profRank">Points: 0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title mb-4">Skills</div>
+            <div class="skill-cloud" id="profSkills"><span class="tag">None added yet</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title mb-4">Research Interests</div>
+            <div class="skill-cloud" id="profInterests"><span class="tag">None added yet</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title mb-4">Stats</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+              <div style="text-align:center;padding:var(--space-3);background:var(--bg-surface);border-radius:var(--radius-md);">
+                <div style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;" id="statProj">0</div>
+                <div style="font-size:.7rem;color:var(--text-muted);">Completed</div>
+              </div>
+              <div style="text-align:center;padding:var(--space-3);background:var(--bg-surface);border-radius:var(--radius-md);">
+                <div style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;" id="statRes">0</div>
+                <div style="font-size:.7rem;color:var(--text-muted);">Resources</div>
+              </div>
+              <div style="text-align:center;padding:var(--space-3);background:var(--bg-surface);border-radius:var(--radius-md);">
+                <div style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;" id="statBlogs">0</div>
+                <div style="font-size:.7rem;color:var(--text-muted);">Blog Posts</div>
+              </div>
+              <div style="text-align:center;padding:var(--space-3);background:var(--bg-surface);border-radius:var(--radius-md);">
+                <div style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;" id="statRep">0</div>
+                <div style="font-size:.7rem;color:var(--text-muted);">Rep Points</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right main -->
+        <div style="display:flex;flex-direction:column;gap:var(--space-5);">
+          <div class="card" style="padding-bottom:0;">
+            <div class="tabs-line" data-tabs id="profileTabs">
+              <div class="tab-line-item active" data-tab="overview">Overview</div>
+              <div class="tab-line-item" data-tab="projects">Projects</div>
+              <div class="tab-line-item" data-tab="badges">Badges</div>
+            </div>
+          </div>
+
+          <div data-tab-panel="overview">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Recent Projects</div></div>
+              <div id="profileProjects"><p style="color:var(--text-muted);font-size:.875rem;padding:var(--space-4);">No projects yet. <a href="../projects/index.html" style="color:var(--accent);">Create one &rarr;</a></p></div>
+            </div>
+          </div>
+
+          <div data-tab-panel="projects" style="display:none;">
+            <div class="card">
+              <div class="card-title mb-5">All Projects</div>
+              <div id="allProfileProjects"><p style="color:var(--text-muted);font-size:.875rem;">No projects yet.</p></div>
+            </div>
+          </div>
+
+          <div data-tab-panel="badges" style="display:none;">
+            <div class="card">
+              <div class="card-title mb-5">Achievement Badges</div>
+              <div class="badge-grid" id="badgeGrid">
+                <p style="color:var(--text-muted);font-size:.875rem;grid-column:1/-1;">No badges earned yet. Keep contributing!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Edit Profile</div><span class="modal-close" data-modal-close>&times;</span></div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+      <div class="form-group">
+        <label class="form-label">Profile Image</label>
+        <input type="file" id="editAvatar" class="form-input" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="editName" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Department</label>
+        <input type="text" id="editDept" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio</label>
+        <textarea id="editBio" class="form-input"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Skills (comma separated)</label>
+        <input type="text" id="editSkills" class="form-input" placeholder="e.g. Python, Java, Machine Learning">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Research Interests (comma separated)</label>
+        <input type="text" id="editInterests" class="form-input" placeholder="e.g. AI, NLP, Robotics">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Academic Year</label>
+        <select id="editYear" class="form-input">
+          <option value="">Select year</option>
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option>
+          <option>4th Year</option><option>Graduate</option>
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:var(--space-4);">
+        <label class="form-label" style="margin:0;">Private Profile</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="editPrivate" style="width:18px;height:18px;accent-color:var(--accent);">
+          <span style="font-size:.8rem;color:var(--text-muted);">Lock profile from public view</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/api.js"></script>
+<script>
+const API = '/uiu-portal/api';
+
+
+document.getElementById('sidebarMount').outerHTML = buildSidebar('profile');
+document.getElementById('topbarMount').outerHTML  = buildTopbar('My Profile', 'profile');
+Tabs.init('[data-tabs]');
+
+async function loadProfile() {
+  // Step 1: Verify session is active
+  let userId;
+  try {
+    const meRes = await fetch(`${API}/auth/me.php`, { credentials: 'include' });
+    if (meRes.status === 401) {
+      window.location.href = '../auth/login.html';
+      return;
+    }
+    const me = await meRes.json();
+    if (!me.success) {
+      window.location.href = '../auth/login.html';
+      return;
+    }
+    userId = me.data.id;
+    // Keep localStorage in sync
+    localStorage.setItem('uiu_user', JSON.stringify(me.data));
+  } catch(e) {
+    Toast.show('Could not verify session.', 'error');
+    return;
+  }
+
+  // Step 2: Load full profile
+  try {
+    const res = await fetch(`${API}/users/index.php?id=${userId}`, { credentials: 'include' });
+    const json = await res.json();
+    if (!json.success) { Toast.show(json.message || 'Profile load failed.', 'error'); return; }
+
+    const d = json.data;
+
+    // Header
+    const profInitials = document.getElementById('profInitials');
+    if (d.avatar_path) {
+      profInitials.style.backgroundImage = `url('${d.avatar_path}')`;
+      profInitials.textContent = '';
+      profInitials.className = 'avatar-placeholder avatar-xl';
+    } else {
+      profInitials.style.backgroundImage = 'none';
+      profInitials.textContent = d.initials || '??';
+      profInitials.className = `avatar-placeholder avatar-xl ${d.color || 'accent'}`;
+    }
+    
+    document.getElementById('profName').textContent = d.name;
+    document.getElementById('profSub').textContent =
+      `${d.department || 'UIU'} · ${d.academic_year || ''} · Joined ${new Date(d.created_at).getFullYear()}`;
+
+    // About
+    document.getElementById('profBio').textContent = d.bio || 'No bio provided yet.';
+    document.getElementById('profDept').textContent = 'Department: ' + (d.department || 'Not set');
+    document.getElementById('profYear').textContent = 'Year: ' + (d.academic_year || 'Not set');
+    document.getElementById('profEmail').textContent = d.email;
+    document.getElementById('profRank').textContent = 'Reputation: ' + Number(d.reputation_points || 0).toLocaleString() + ' pts';
+
+    // Skills
+    if (d.skills && d.skills.length) {
+      document.getElementById('profSkills').innerHTML = d.skills.map(s => `<span class="tag active">${s}</span>`).join('');
+    }
+    // Interests
+    if (d.interests && d.interests.length) {
+      document.getElementById('profInterests').innerHTML = d.interests.map(i => `<span class="tag active">${i}</span>`).join('');
+    }
+
+    // Stats
+    document.getElementById('statProj').textContent = d.profile_stats?.completed_projects || 0;
+    document.getElementById('statRes').textContent  = d.profile_stats?.resources_shared || 0;
+    document.getElementById('statBlogs').textContent = d.profile_stats?.blogs_written || 0;
+    document.getElementById('statRep').textContent  = d.reputation_points || 0;
+
+    // Projects
+    if (d.projects && d.projects.length) {
+      const html = d.projects.map(p => `
+        <div style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4);border:1px solid var(--border-card);border-radius:var(--radius-md);margin-bottom:var(--space-3);cursor:pointer;transition:all var(--dur-fast);" onclick="window.location='../projects/index.html'">
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:.9rem;">${p.title}</div>
+            <div style="font-size:.75rem;color:var(--text-muted);">${p.domain || ''}</div>
+          </div>
+          <span class="badge badge-${p.status === 'completed' ? 'green' : 'accent'}">${p.status}</span>
+        </div>`).join('');
+      document.getElementById('profileProjects').innerHTML = html;
+      document.getElementById('allProfileProjects').innerHTML = html;
+    } else {
+      document.getElementById('profileProjects').innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:var(--space-4);">No active projects yet. <a href="../projects/index.html" style="color:var(--accent);">Create one &rarr;</a></p>';
+      document.getElementById('allProfileProjects').innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;">No projects yet.</p>';
+    }
+
+    // Badges
+    if (d.badges && d.badges.length) {
+      document.getElementById('badgeGrid').innerHTML = d.badges.map(b => `
+        <div class="badge-item earned">
+          <div style="font-size:2rem;margin-bottom:var(--space-2);">${b.icon || '🏆'}</div>
+          <div style="font-size:.78rem;font-weight:600;">${b.name}</div>
+          <div style="font-size:.7rem;color:var(--text-muted);margin-top:4px;">${b.description || ''}</div>
+        </div>`).join('');
+    }
+
+    // Populate Edit Form
+    document.getElementById('editName').value  = d.name || '';
+    document.getElementById('editDept').value  = d.department || '';
+    document.getElementById('editBio').value   = d.bio || '';
+    document.getElementById('editSkills').value = d.skills ? d.skills.join(', ') : '';
+    if (document.getElementById('editInterests'))
+      document.getElementById('editInterests').value = d.interests ? d.interests.join(', ') : '';
+    if (document.getElementById('editYear'))
+      document.getElementById('editYear').value = d.academic_year || '';
+    if (document.getElementById('editPrivate'))
+      document.getElementById('editPrivate').checked = !!d.is_private;
+
+    // Cover photo
+    if (d.cover_photo) {
+      const cover = document.getElementById('profileCoverDiv');
+      if (cover) {
+        cover.style.backgroundImage = `url('${d.cover_photo}')`;
+        cover.style.backgroundSize = 'cover';
+        cover.style.backgroundPosition = 'center';
+      }
+    }
+
+  } catch (err) {
+    Toast.show('Error loading profile: ' + err.message, 'error');
+  }
+}
+
+// Upload image immediately
+async function uploadImageImmediate(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+
+  // Local instant preview
+  const reader = new FileReader();
+  reader.onload = e => {
+    if (type === 'cover') {
+      const cover = document.getElementById('profileCoverDiv');
+      cover.style.backgroundImage = `url('${e.target.result}')`;
+      cover.style.backgroundSize = 'cover';
+      cover.style.backgroundPosition = 'center';
+    } else {
+      const avatar = document.getElementById('profInitials');
+      avatar.style.backgroundImage = `url('${e.target.result}')`;
+      avatar.textContent = '';
+      avatar.className = 'avatar-placeholder avatar-xl';
+    }
+  };
+  reader.readAsDataURL(file);
+
+  const u = JSON.parse(localStorage.getItem('uiu_user') || '{}');
+  const formData = new FormData();
+  formData.append('name', u.name || 'User');
+  formData.append('department', u.department || '');
+  formData.append('bio', u.bio || '');
+  formData.append('skills', u.skills ? u.skills.join(', ') : '');
+  formData.append('interests', u.interests ? u.interests.join(', ') : '');
+  formData.append('academic_year', u.academic_year || '');
+  formData.append('is_private', u.is_private || 0);
+
+  if (type === 'avatar') {
+    formData.append('avatar', file);
+  } else if (type === 'cover') {
+    formData.append('cover_photo', file);
+  }
+
+  Toast.show('Uploading image...', 'info');
+  try {
+    const res = await fetch(`${API}/users/update.php`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData
+    });
+    const json = await res.json();
+    if (json.success) {
+      Toast.show('Image uploaded successfully!', 'success');
+      localStorage.setItem('uiu_user', JSON.stringify(json.data));
+      loadProfile();
+    } else {
+      Toast.show(json.message || 'Upload failed.', 'error');
+    }
+  } catch (err) {
+    Toast.show('Network error uploading image.', 'error');
+  }
+}
+
+
+async function saveProfile() {
+  const name     = document.getElementById('editName').value;
+  const dept     = document.getElementById('editDept').value;
+  const bio      = document.getElementById('editBio').value;
+  const skills   = document.getElementById('editSkills').value;
+  const interests= document.getElementById('editInterests')?.value || '';
+  const year     = document.getElementById('editYear')?.value || '';
+  const isPrivate= document.getElementById('editPrivate')?.checked ? 1 : 0;
+  const avatarFile = document.getElementById('editAvatar').files[0];
+  const coverFile  = document.getElementById('coverInput').files[0];
+
+  const formData = new FormData();
+  formData.append('name', name);
+  formData.append('department', dept);
+  formData.append('bio', bio);
+  formData.append('skills', skills);
+  formData.append('interests', interests);
+  formData.append('academic_year', year);
+  formData.append('is_private', isPrivate);
+  if (avatarFile) formData.append('avatar', avatarFile);
+  if (coverFile)  formData.append('cover_photo', coverFile);
+
+  const btn = document.querySelector('#editProfileModal .btn-primary');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/users/update.php`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData
+    });
+    const json = await res.json();
+    if (json.success) {
+      Toast.show('Profile updated successfully!', 'success');
+      localStorage.setItem('uiu_user', JSON.stringify(json.data));
+      Modal.close('editProfileModal');
+      loadProfile();
+    } else {
+      Toast.show(json.message || 'Failed to update profile', 'error');
+    }
+  } catch(e) {
+    Toast.show('Network error updating profile', 'error');
+  } finally {
+    btn.textContent = 'Save Changes'; btn.disabled = false;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', loadProfile);
+
+</script>
+</body>
+</html>

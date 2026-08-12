@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages — UIU Research Portal</title>
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/animations.css">
+<style>
+.messages-layout { display:grid;grid-template-columns:300px 1fr;gap:0;height:calc(100vh - var(--topbar-h) - 64px);max-height:700px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-xl);overflow:hidden; }
+@media(max-width:900px){.messages-layout{grid-template-columns:1fr;} .chat-area{display:none;}.chat-area.show{display:flex;}}
+
+.convo-list { border-right:1px solid var(--border-card);display:flex;flex-direction:column;overflow:hidden; }
+.convo-list-header { padding:var(--space-4);border-bottom:1px solid var(--border-card);display:flex;align-items:center;justify-content:space-between; }
+.convo-list-search { padding:var(--space-3);border-bottom:1px solid var(--border-card); }
+.convo-list-items { flex:1;overflow-y:auto; }
+.convo-item { display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);cursor:pointer;transition:background var(--dur-fast);border-bottom:1px solid var(--border-card); }
+.convo-item:hover { background:var(--bg-card-hover); }
+.convo-item.active { background:var(--accent-glow); }
+.convo-item-info { flex:1;min-width:0; }
+.convo-item-name { font-weight:600;font-size:.9rem; }
+.convo-item-last { font-size:.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px; }
+.unread-badge { background:var(--accent);color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:var(--radius-full); }
+
+.chat-area { display:flex;flex-direction:column;overflow:hidden; }
+.chat-area-header { padding:var(--space-4);border-bottom:1px solid var(--border-card);display:flex;align-items:center;gap:var(--space-3); }
+.chat-area-messages { flex:1;overflow-y:auto;padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-4); }
+.chat-area-input { padding:var(--space-4);border-top:1px solid var(--border-card);display:flex;gap:var(--space-3);align-items:center; }
+.chat-area-input input { flex:1;background:var(--bg-input);border:1px solid var(--border-card);border-radius:var(--radius-full);padding:10px 18px;color:var(--text-primary);outline:none;font-size:.9rem;transition:border-color var(--dur-fast); }
+.chat-area-input input:focus { border-color:var(--accent); }
+.msg-group { display:flex;flex-direction:column;gap:4px; }
+.msg-group.sent { align-items:flex-end; }
+.msg-group.recv { align-items:flex-start; }
+.msg-sender { font-size:.72rem;color:var(--text-muted);padding:0 4px; }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="app-shell">
+  <div id="sidebarMount"></div>
+  <div class="main-content">
+    <div id="topbarMount"></div>
+    <div class="page-content page-enter" style="padding-bottom:0;">
+      <div class="page-header" style="margin-bottom:var(--space-5);">
+
+        <h2>Messages</h2>
+        <p>Direct messages and project group chats</p>
+      </div>
+
+      <div class="messages-layout">
+        <!-- Conversation list -->
+        <div class="convo-list">
+          <div class="convo-list-header">
+            <span style="font-weight:700;">Chats</span>
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="Toast.show('New conversation feature coming with backend!','info')"></button>
+          </div>
+          <div class="convo-list-search">
+            <div class="search-bar" style="padding:6px 12px;">
+              <span class="icon" style="font-size:.85rem;"></span>
+              <input type="text" placeholder="Search messages...">
+            </div>
+          </div>
+          <div class="convo-list-items" id="convoList"></div>
+        </div>
+
+        <!-- Chat area -->
+        <div class="chat-area" id="chatArea">
+          <div id="chatPlaceholder" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);">
+            <div style="font-size:3rem;margin-bottom:1rem;opacity:0.2;">💬</div>
+            <h3 style="color:var(--text-secondary);margin-bottom:0.5rem;">Your Messages</h3>
+            <p style="font-size:0.9rem;">Select a conversation or start a new one.</p>
+            <button class="btn btn-primary mt-4" onclick="Modal.open('newMsgModal')">Start a Chat</button>
+          </div>
+          
+          <div class="chat-area-header" id="chatHeader" style="display:none;"></div>
+          <div class="chat-area-messages" id="chatAreaMessages" style="display:none;"></div>
+          <div class="chat-area-input" id="chatInputArea" style="display:none;">
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="Toast.show('File sharing coming soon!','info')">📁</button>
+            <input id="mainChatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMainMsg()">
+            <button class="btn btn-primary btn-sm btn-icon" onclick="sendMainMsg()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast-container"></div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+
+<!-- New Message Modal -->
+<div class="modal-overlay" id="newMsgModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">&#128172; New Message</div><span class="modal-close" data-modal-close="newMsgModal">&times;</span></div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+      <div class="form-group"><label class="form-label">Search users</label><input class="form-input" id="userSearchInput" placeholder="Type a name...¦" oninput="filterUsers(this.value)"></div>
+      <div id="userSearchResults" style="display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/uiu-portal/api';
+
+document.getElementById('sidebarMount').outerHTML = buildSidebar('messages');
+document.getElementById('topbarMount').outerHTML  = buildTopbar('Messages','messages');
+
+let currentConvoId = null;
+let lastMsgId      = 0;
+let pollTimer      = null;
+let allUsers       = [];
+let myId           = null;
+
+// â”€â”€ Boot â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function boot() {
+  try {
+    const res  = await fetch(`${API}/messages/index.php`, { credentials:'include' });
+    if (res.status === 401) { window.location.href='/uiu-portal/auth/login.html'; return; }
+    const json = await res.json();
+    if (!json.success) return;
+    allUsers = json.data.users || [];
+    renderConvoList(json.data.conversations || []);
+    // Auto-open first conversation
+    const first = json.data.conversations?.[0];
+    if (first) openConvo(first.id, first.display_name, first.display_initials, first.display_color, first.type, first.member_count);
+  } catch(e) {
+    document.getElementById('convoList').innerHTML = '<p style="padding:var(--space-4);color:var(--text-muted);font-size:.85rem;">Connection error.</p>';
+  }
+}
+
+// â”€â”€ Conversation list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function renderConvoList(list) {
+  const el = document.getElementById('convoList');
+  if (!list.length) {
+    el.innerHTML = '<p style="padding:var(--space-5);color:var(--text-muted);font-size:.85rem);text-align:center;">No conversations yet.</p>';
+    return;
+  }
+  el.innerHTML = list.map((c, i) => `
+    <div class="convo-item ${i===0?'active':''}" id="convo-item-${c.id}"
+         onclick="openConvo(${c.id},'${esc(c.display_name)}','${c.display_initials}','${c.display_color}','${c.type}',${c.member_count||2})">
+      <div class="avatar-placeholder avatar-sm ${c.display_color}" style="width:40px;height:40px;position:relative;">
+        ${c.display_initials}
+      </div>
+      <div class="convo-item-info">
+        <div class="convo-item-name">${c.display_name}</div>
+        <div class="convo-item-last">${c.last_preview}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div style="font-size:.65rem;color:var(--text-muted);">${c.time_fmt}</div>
+        ${c.unread ? `<div class="unread-badge">${c.unread}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+// â”€â”€ Open & load a conversation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function openConvo(id, name, initials, color, type, memberCount) {
+  currentConvoId = id;
+  lastMsgId      = 0;
+  clearInterval(pollTimer);
+
+  // Mark active
+  document.querySelectorAll('.convo-item').forEach(el => el.classList.remove('active'));
+  const item = document.getElementById('convo-item-' + id);
+  if (item) item.classList.add('active');
+
+  document.getElementById('chatPlaceholder').style.display = 'none';
+  document.getElementById('chatHeader').style.display = 'flex';
+  document.getElementById('chatAreaMessages').style.display = 'flex';
+  document.getElementById('chatInputArea').style.display = 'flex';
+
+  // Update header
+  document.getElementById('chatHeader').innerHTML = `
+    <div class="avatar-placeholder avatar-md ${color}" style="width:40px;height:40px;">${initials}</div>
+    <div>
+      <div style="font-weight:700;">${name}</div>
+      <div style="font-size:.75rem;color:var(--text-muted);">
+        ${type === 'group' ? `${memberCount} members` : 'Direct message'}
+      </div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:var(--space-2);">
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="Toast.show('Video call coming soon!','info')">&#128249;</button>
+      <button class="btn btn-ghost btn-sm btn-icon">&#8942;</button>
+    </div>`;
+
+  // Load messages
+  const msgArea = document.getElementById('chatAreaMessages');
+  msgArea.innerHTML = '<div style="padding:var(--space-4);text-align:center;color:var(--text-muted);font-size:.85rem;">Loading...¦</div>';
+
+  try {
+    const res  = await fetch(`${API}/messages/index.php?convo_id=${id}`, { credentials:'include' });
+    const json = await res.json();
+    if (!json.success) return;
+    const msgs = json.data.messages || [];
+    renderMessages(msgs, true);
+    if (msgs.length) lastMsgId = msgs[msgs.length - 1].id;
+
+    // Start polling
+    pollTimer = setInterval(() => pollMessages(id), 5000);
+  } catch(e) {
+    msgArea.innerHTML = '<p style="padding:var(--space-4);color:var(--text-muted);">Failed to load messages.</p>';
+  }
+}
+
+// â”€â”€ Render messages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function renderMessages(msgs, replace = false) {
+  const msgArea = document.getElementById('chatAreaMessages');
+  if (replace) msgArea.innerHTML = '';
+
+  if (!msgs.length && replace) {
+    msgArea.innerHTML = '<div style="padding:var(--space-10);text-align:center;color:var(--text-muted);font-size:.85rem;">No messages yet. Say hello! &#128075;</div>';
+    return;
+  }
+
+  msgs.forEach(m => {
+    const div = document.createElement('div');
+    div.className = `msg-group ${m.is_mine ? 'sent' : 'recv'}`;
+    div.innerHTML = `
+      ${!m.is_mine ? `<div class="msg-sender">${m.sender}</div>` : ''}
+      <div class="chat-bubble ${m.is_mine ? 'sent' : 'received'}">${escHTML(m.content)}</div>
+      <div class="chat-time">${m.time_fmt}</div>`;
+    msgArea.appendChild(div);
+  });
+  msgArea.scrollTop = msgArea.scrollHeight;
+}
+
+// â”€â”€ Poll for new messages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function pollMessages(id) {
+  if (id !== currentConvoId) return;
+  try {
+    const res  = await fetch(`${API}/messages/index.php?convo_id=${id}&since_id=${lastMsgId}`, { credentials:'include' });
+    const json = await res.json();
+    if (!json.success) return;
+    const msgs = json.data.messages || [];
+    if (msgs.length) {
+      renderMessages(msgs, false);
+      lastMsgId = msgs[msgs.length - 1].id;
+    }
+  } catch(e) {}
+}
+
+// â”€â”€ Send message â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function sendMainMsg() {
+  const inp     = document.getElementById('mainChatInput');
+  const content = inp.value.trim();
+  if (!content || !currentConvoId) return;
+
+  // Optimistic render
+  inp.value = '';
+  const msgArea = document.getElementById('chatAreaMessages');
+  const placeholder = document.createElement('div');
+  placeholder.className = 'msg-group sent';
+  placeholder.innerHTML = `
+    <div class="chat-bubble sent">${escHTML(content)}</div>
+    <div class="chat-time" style="opacity:.5;">Sending...¦</div>`;
+  msgArea.appendChild(placeholder);
+  msgArea.scrollTop = msgArea.scrollHeight;
+
+  try {
+    const res  = await fetch(`${API}/messages/index.php`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversation_id: currentConvoId, content })
+    });
+    const json = await res.json();
+    if (json.success) {
+      placeholder.querySelector('.chat-time').textContent = json.data.time_fmt;
+      placeholder.querySelector('.chat-time').style.opacity = '';
+      lastMsgId = json.data.id;
+    } else {
+      placeholder.querySelector('.chat-bubble').style.opacity = '.5';
+      placeholder.querySelector('.chat-time').textContent = '❌ Failed';
+    }
+  } catch(e) {
+    placeholder.querySelector('.chat-time').textContent = '❌ Network error';
+  }
+}
+
+// ---- New Message: user search ---------------------------
+function filterUsers(q) {
+  const results = document.getElementById('userSearchResults');
+  const filtered = allUsers.filter(u =>
+    u.name.toLowerCase().includes(q.toLowerCase()) ||
+    (u.department || '').toLowerCase().includes(q.toLowerCase())
+  ).slice(0, 10);
+
+  results.innerHTML = filtered.map(u => `
+    <div onclick="startDM(${u.id},'${esc(u.name)}')"
+         style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);
+                border-radius:var(--radius-md);cursor:pointer;transition:background var(--dur-fast);"
+         onmouseover="this.style.background='var(--bg-card-hover)'"
+         onmouseout="this.style.background=''">
+      <div class="avatar-placeholder" style="width:36px;height:36px;font-size:.7rem;border-radius:50%;background:var(--${u.color}-glow,var(--accent-glow));color:var(--${u.color},var(--accent));">${u.initials}</div>
+      <div>
+        <div style="font-weight:600;font-size:.9rem;">${u.name}</div>
+        <div style="font-size:.75rem;color:var(--text-muted);">${u.department || 'UIU'}</div>
+      </div>
+    </div>`).join('') || '<p style="padding:var(--space-4);color:var(--text-muted);font-size:.85rem;">No users found.</p>';
+}
+
+async function startDM(userId, userName) {
+  Modal.close('newMsgModal');
+  try {
+    const res  = await fetch(`${API}/messages/index.php`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ new_dm_user_id: userId })
+    });
+    const json = await res.json();
+    if (json.success) {
+      Toast.show('Opening chat with ' + userName, 'success');
+      boot(); // refresh conversation list then open new convo
+    }
+  } catch(e) { Toast.show('Connection error.', 'error'); }
+}
+
+// â”€â”€ Utilities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function esc(s)    { return String(s).replace(/'/g,"\\'"); }
+function escHTML(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Wire new-message button
+document.querySelector('.convo-list-header button').setAttribute('onclick', "Modal.open('newMsgModal')");
+
+// Wire conversation search
+document.querySelector('.convo-list-search input').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.convo-item').forEach(item => {
+    const name = item.querySelector('.convo-item-name')?.textContent?.toLowerCase() || '';
+    const last = item.querySelector('.convo-item-last')?.textContent?.toLowerCase() || '';
+    item.style.display = (name.includes(q) || last.includes(q)) ? '' : 'none';
+  });
+});
+
+// Enter key to send
+document.getElementById('mainChatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMainMsg(); }
+});
+
+boot();
+</script>
+</body>
+</html>

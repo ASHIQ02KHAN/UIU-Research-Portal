@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — UIU Research Portal</title>
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/animations.css">
+<style>
+.project-card { background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-xl);padding:var(--space-6);transition:all var(--dur-mid) var(--ease);display:flex;flex-direction:column;gap:var(--space-4); }
+.project-card:hover { border-color:var(--border-hover);box-shadow:var(--shadow-accent);transform:translateY(-3px); }
+.project-domain-bar { height:4px;border-radius:2px;margin-bottom:var(--space-2);background:var(--gradient,linear-gradient(90deg,var(--accent),var(--purple))); }
+.project-title { font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem; }
+.project-desc  { font-size:.85rem;color:var(--text-secondary);line-height:1.6; }
+.project-meta  { display:flex;align-items:center;gap:var(--space-4);font-size:.8rem;color:var(--text-muted);flex-wrap:wrap; }
+.project-members { display:flex;align-items:center; }
+.project-members .avatar-placeholder { margin-right:-8px;border:2px solid var(--bg-card); }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="app-shell">
+  <div id="sidebarMount"></div>
+  <div class="main-content">
+    <div id="topbarMount"></div>
+    <div class="page-content page-enter">
+
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-4);">
+          <div>
+            <h2>Research Projects</h2>
+            <p>Manage your projects and workspaces</p>
+          </div>
+          <button class="btn btn-primary" data-modal-open="newProjectModal">New Project</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs mb-6" data-tabs>
+        <div class="tab-item active" data-tab="all">All Projects</div>
+        <div class="tab-item" data-tab="active">Active</div>
+        <div class="tab-item" data-tab="completed">Completed</div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row mb-8">
+        <div class="stat-card">
+          <div class="stat-card-icon accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="4">0</div>
+          <div class="stat-label">Total Projects</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="3">0</div>
+          <div class="stat-label">Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="1">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="20">0</div>
+          <div class="stat-label">Open Tasks</div>
+        </div>
+      </div>
+
+      <!-- Project grid -->
+      <div class="grid-2" id="projectGrid"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal-overlay" id="newProjectModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">Create New Project</div>
+      <span class="modal-close" data-modal-close="newProjectModal">&times;</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5);">
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">Project Title</label>
+        <input class="form-input" placeholder="Give your project a clear title">
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" placeholder="What is this project about?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Domain</label>
+        <select class="form-input">
+          <option>AI / Machine Learning</option><option>Web Development</option><option>IoT</option>
+          <option>Blockchain</option><option>Data Science</option><option>NLP</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Visibility</label>
+        <select class="form-input"><option>Private (Team Only)</option><option>Public (UIU Community)</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deadline</label>
+        <input class="form-input" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Team Size (max)</label>
+        <input class="form-input" type="number" value="5" min="2" max="20">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close="newProjectModal">Cancel</button>
+      <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+const API = '/uiu-portal/api';
+
+document.getElementById('sidebarMount').outerHTML = buildSidebar('projects');
+document.getElementById('topbarMount').outerHTML  = buildTopbar('Projects','projects');
+
+const gradients = [
+  'linear-gradient(90deg,var(--accent),var(--purple))',
+  'linear-gradient(90deg,var(--purple),var(--teal))',
+  'linear-gradient(90deg,var(--teal),var(--green))',
+  'linear-gradient(90deg,var(--orange),var(--accent))',
+];
+
+let allProjects = [], currentFilter = 'mine';
+
+async function loadProjects(filter = 'mine') {
+  currentFilter = filter;
+  const grid = document.getElementById('projectGrid');
+  grid.innerHTML = '<div style="padding:var(--space-8);text-align:center;color:var(--text-muted);font-size:.9rem;">Loading projects…</div>';
+
+  try {
+    const res = await fetch(`${API}/projects/index.php?filter=${filter}`, { credentials:'include' });
+    if (res.status === 401) { window.location.href = '/uiu-portal/auth/login.html'; return; }
+    const json = await res.json();
+    if (!json.success) { grid.innerHTML = '<p class="text-muted" style="padding:var(--space-6);">Could not load projects.</p>'; return; }
+
+    allProjects = json.data.items;
+    renderProjects(allProjects);
+
+    // Update stat counters
+    const total     = json.data.total;
+    const active    = allProjects.filter(p => p.status === 'active').length;
+    const completed = allProjects.filter(p => p.status === 'completed').length;
+    const openTasks = allProjects.reduce((s, p) => s + (p.task_counts?.todo || 0) + (p.task_counts?.in_progress || 0), 0);
+    const counters  = document.querySelectorAll('[data-count]');
+    if (counters[0]) counters[0].setAttribute('data-count', total);
+    if (counters[1]) counters[1].setAttribute('data-count', active);
+    if (counters[2]) counters[2].setAttribute('data-count', completed);
+    if (counters[3]) counters[3].setAttribute('data-count', openTasks);
+    Counter.initAll();
+
+  } catch(err) {
+    grid.innerHTML = '<p class="text-muted" style="padding:var(--space-6);">Connection error.</p>';
+  }
+}
+
+function renderProjects(list) {
+  const grid = document.getElementById('projectGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:var(--space-10);text-align:center;color:var(--text-muted);">No projects found. <a href="#" onclick="document.querySelector(\'[data-modal-open]\').click()" style="color:var(--accent);">Create one →</a></div>';
+    return;
+  }
+  grid.innerHTML = list.map((p, i) => {
+    const avatars = (p.members || []).slice(0,4).map(m =>
+      `<div class="avatar-placeholder" style="width:28px;height:28px;font-size:.65rem;border-radius:50%;background:var(--accent-glow);color:var(--accent);border:2px solid var(--bg-card);display:flex;align-items:center;justify-content:center;font-weight:700;">${m.initials}</div>`
+    ).join('');
+    const tags = (p.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+    const openTasks = (p.task_counts?.todo || 0) + (p.task_counts?.in_progress || 0);
+    const deadline  = p.deadline ? new Date(p.deadline).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : 'No deadline';
+
+    return `
+    <div class="project-card reveal delay-${i%4}">
+      <div class="project-domain-bar" style="background:${gradients[i%gradients.length]};"></div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2);">
+          <span class="badge badge-${p.status==='completed'?'green':'accent'}">${p.status==='completed'?' Completed':' Active'}</span>
+          <span style="font-size:.75rem;color:var(--text-muted);">${p.visibility==='private'?' Private':' Public'}</span>
+        </div>
+        <div class="project-title">${p.title}</div>
+        <div class="project-desc mt-2">${p.description || 'No description.'}</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${tags}</div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-muted);margin-bottom:6px;">
+          <span>Progress</span><span>${p.progress}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+      </div>
+      <div class="project-meta">
+        <span> ${openTasks} tasks</span>
+        <span> ${p.file_count || 0} files</span>
+        <span> Due ${deadline}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;">
+        <div class="project-members" style="display:flex;">${avatars}</div>
+        <a href="workspace.html?id=${p.id}" class="btn btn-primary btn-sm">Open Workspace →</a>
+      </div>
+    </div>`;
+  }).join('');
+  ScrollReveal.init();
+}
+
+// Tab filtering
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const t = tab.dataset.tab;
+    loadProjects(t);
+  });
+});
+
+// Create project
+async function createProject() {
+  const title      = document.querySelector('#newProjectModal input[placeholder*="title"]')?.value?.trim();
+  const desc       = document.querySelector('#newProjectModal textarea')?.value?.trim();
+  const domain     = document.querySelector('#newProjectModal select')?.value;
+  const visibility = document.querySelectorAll('#newProjectModal select')[1]?.value?.includes('Public') ? 'public' : 'private';
+  const deadline   = document.querySelector('#newProjectModal input[type="date"]')?.value;
+  const maxMembers = parseInt(document.querySelector('#newProjectModal input[type="number"]')?.value) || 5;
+
+  if (!title) { Toast.show('Please enter a project title.', 'error'); return; }
+
+  try {
+    const res = await fetch(API + '/projects/index.php', {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description: desc, domain, visibility, deadline, max_members: maxMembers })
+    });
+    const json = await res.json();
+    if (json.success) {
+      Modal.close('newProjectModal');
+      Toast.show('Project created! Opening workspace…', 'success');
+      setTimeout(() => window.location.href = `workspace.html?id=${json.data.id}`, 900);
+    } else {
+      Toast.show(json.message || 'Failed to create project.', 'error');
+    }
+  } catch(e) {
+    Toast.show('Connection error.', 'error');
+  }
+}
+
+// Load on page load
+loadProjects('all');
+</script>
+</body>
+</html>
+

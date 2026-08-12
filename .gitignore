@@ -1,0 +1,13 @@
+# Dependencies
+vendor/
+
+# User Uploads
+uploads/
+
+# Environment and Configuration files
+config/db.php
+.env
+
+# OS generated files
+.DS_Store
+Thumbs.db

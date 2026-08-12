@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataset Hub — UIU Research Portal</title>
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/animations.css">
+<style>
+.dataset-card { background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-xl);padding:var(--space-6);transition:all var(--dur-mid);display:flex;flex-direction:column;gap:var(--space-4); }
+.dataset-card:hover { border-color:var(--border-hover);box-shadow:var(--shadow-accent);transform:translateY(-3px); }
+.type-icon { width:48px;height:48px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="app-shell">
+  <div id="sidebarMount"></div>
+  <div class="main-content">
+    <div id="topbarMount"></div>
+    <div class="page-content page-enter">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-4);">
+          <div>
+            <h2>Dataset & Experiment Hub</h2>
+            <p>Share datasets, code, and experiment results — like a mini research GitHub</p>
+          </div>
+          <button class="btn btn-primary" data-modal-open="uploadDataModal">Upload Dataset</button>
+        </div>
+      </div>
+
+      <div class="stats-row mb-8">
+        <div class="stat-card">
+          <div class="stat-card-icon accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="180">0</div>
+          <div class="stat-label">Datasets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="12">0</div>
+          <div class="stat-label">Total GB Stored</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="5200">0</div>
+          <div class="stat-label">Downloads</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="17" height="17">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </div>
+          <div class="stat-number" data-count="340">0</div>
+          <div class="stat-label">Stars Given</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:var(--space-4);margin-bottom:var(--space-6);flex-wrap:wrap;">
+        <div class="search-bar" style="flex:1;max-width:480px;"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input type="text" placeholder="Search datasets, code, experiments...¦" id="dataSearch"></div>
+        <select class="form-input" style="width:auto;"><option>All Types</option><option>Dataset</option><option>Code</option><option>Experiment</option></select>
+      </div>
+
+      <div class="grid-2" id="dataGrid"></div>
+    </div>
+  </div>
+</div><div class="modal-overlay" id="uploadDataModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">Upload to Dataset Hub</div><span class="modal-close" data-modal-close="uploadDataModal">&times;</span></div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-5);">
+      <div class="upload-zone" id="dataDropZone" onclick="document.getElementById('dataFileInput').click()" style="cursor:pointer;">
+        <input type="file" id="dataFileInput" accept=".csv,.json,.zip,.ipynb,.py,.xlsx,.txt,.tsv,.gz" style="display:none;" onchange="handleDataFile(this)">
+        <div class="upload-icon" style="display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" width="36" height="36" style="opacity:0.85;"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        </div>
+        <div style="font-weight:600;margin-bottom:4px;">Drop files or click to upload</div>
+        <div style="font-size:.8rem;color:var(--text-muted);">CSV, JSON, ZIP, .ipynb, .py - Max 500MB</div>
+        <div id="dataFileName" style="font-size:.8rem;color:var(--accent);margin-top:8px;"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Dataset Title *</label><input class="form-input" id="dataTitleInput" placeholder="Descriptive title"></div>
+      <div class="form-group"><label class="form-label">Description / README</label><textarea class="form-input" id="dataDescInput" placeholder="Describe the dataset, methodology, and usage..." style="min-height:100px;"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group"><label class="form-label">Type</label><select class="form-input" id="dataTypeSelect"><option>Dataset</option><option>Code</option><option>Experiment Results</option></select></div>
+        <div class="form-group"><label class="form-label">License</label><select class="form-input" id="dataLicenseSelect"><option>CC BY 4.0</option><option>MIT</option><option>CC BY-SA 4.0</option><option>Research Only</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Tags</label><input class="form-input" id="dataTagsInput" placeholder="e.g. Python, CSV, Healthcare"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close="uploadDataModal">Cancel</button>
+      <button class="btn btn-primary" id="dataUploadBtn" onclick="uploadDataset()">Upload</button>
+    </div>
+  </div>
+</div>
+<div class="toast-container"></div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+const API = '/uiu-portal/api';
+document.getElementById('sidebarMount').outerHTML = buildSidebar('datasets');
+document.getElementById('topbarMount').outerHTML  = buildTopbar('Dataset Hub','datasets');
+
+// ── Drag & Drop ───────────────────────────────────────────────
+const dataZone = document.getElementById('dataDropZone');
+dataZone.addEventListener('dragover', e => { e.preventDefault(); dataZone.style.borderColor='var(--accent)'; dataZone.style.background='var(--accent-glow)'; });
+dataZone.addEventListener('dragleave',() => { dataZone.style.borderColor=''; dataZone.style.background=''; });
+dataZone.addEventListener('drop', e => {
+  e.preventDefault(); dataZone.style.borderColor=''; dataZone.style.background='';
+  const f = e.dataTransfer.files[0];
+  if (f) { const dt = new DataTransfer(); dt.items.add(f); document.getElementById('dataFileInput').files = dt.files; handleDataFile(document.getElementById('dataFileInput')); }
+});
+
+const typeIcons2 = {
+  Dataset:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+  Code:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+  Experiment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M9 3h6M10 3v6l-4 10a1 1 0 0 0 .9 1.4h10.2A1 1 0 0 0 18 19L14 9V3"/><path d="M7.5 14h9"/></svg>`
+};
+const typeColors2 = { Dataset:'accent', Code:'purple', Experiment:'teal' };
+
+let searchQ2 = '', typeFilter = '';
+
+async function loadDatasets() {
+  const grid = document.getElementById('dataGrid');
+  grid.innerHTML = '<div style="grid-column:1/-1;padding:var(--space-8);text-align:center;color:var(--text-muted);">Loading datasets...¦</div>';
+
+  const params = new URLSearchParams();
+  if (searchQ2)   params.set('search', searchQ2);
+  if (typeFilter) params.set('type',   typeFilter);
+
+  try {
+    const res  = await fetch(`${API}/datasets/index.php?${params}`, { credentials:'include' });
+    if (res.status === 401) { window.location.href = '/uiu-portal/auth/login.html'; return; }
+    const json = await res.json();
+    if (!json.success) return;
+
+    const { items, stats } = json.data;
+
+    // Update stat cards
+    const counters = document.querySelectorAll('[data-count]');
+    if (counters[0]) counters[0].setAttribute('data-count', stats?.total || 0);
+    if (counters[1]) counters[1].setAttribute('data-count', stats?.total_gb || 0);
+    if (counters[2]) counters[2].setAttribute('data-count', stats?.total_downloads || 0);
+    if (counters[3]) counters[3].setAttribute('data-count', stats?.total_stars || 0);
+    Counter.initAll();
+
+    renderDatasets(items || []);
+  } catch(e) {
+    grid.innerHTML = '<p class="text-muted" style="padding:var(--space-6);">Connection error.</p>';
+  }
+}
+
+function renderDatasets(list) {
+  const grid = document.getElementById('dataGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:var(--space-10);text-align:center;color:var(--text-muted);">No datasets found.</div>';
+    return;
+  }
+  grid.innerHTML = list.map((d, i) => {
+    const color = typeColors2[d.type] || 'accent';
+    const tags  = (d.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+    return `
+    <div class="dataset-card reveal delay-${i%3}">
+      <div style="display:flex;align-items:flex-start;gap:var(--space-4);">
+        <div class="type-icon" style="background:var(--${color}-glow,rgba(79,142,247,.1));color:var(--${color});">${typeIcons2[d.type] || typeIcons2.Dataset}</div>
+        <div style="flex:1;">
+          <span class="badge badge-${color} mb-2">${d.type}</span>
+          <div style="font-weight:700;font-size:1rem;margin-bottom:2px;">${d.title}</div>
+          <div style="font-size:.75rem;color:var(--text-muted);">By ${d.author || 'Unknown'} &middot; ${d.version} &middot; ${d.size}</div>
+        </div>
+      </div>
+      <p style="font-size:.85rem;color:var(--text-secondary);line-height:1.6;">${d.description || 'No description.'}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${tags}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--text-muted);">
+        <span>${d.download_count} downloads &middot; <span id="stars-${d.id}">${d.stars}</span> &#11088;</span>
+        <span class="badge badge-muted">${d.license}</span>
+      </div>
+      <div style="display:flex;gap:var(--space-2);">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="Toast.show('Downloading ${d.title}...¦','info')"> Download</button>
+        <button class="btn btn-ghost btn-sm" onclick="Toast.show('Forked to your workspace!','success')"> Fork</button>
+        <button class="btn btn-ghost btn-sm btn-icon" id="star-btn-${d.id}" onclick="toggleStar(${d.id})"
+          style="${d.is_starred ? 'color:var(--orange);' : ''}">
+          <svg viewBox="0 0 24 24" fill="${d.is_starred ? 'var(--orange)' : 'none'}" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  ScrollReveal.init();
+}
+
+async function toggleStar(id) {
+  try {
+    const res  = await fetch(API + '/datasets/index.php', {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ star_id: id })
+    });
+    const json = await res.json();
+    if (json.success) {
+      const btn = document.getElementById('star-btn-' + id);
+      const starCount = document.getElementById('stars-' + id);
+      const isStarred = json.data.starred;
+      if (btn)      btn.style.color = isStarred ? 'var(--orange)' : '';
+      if (starCount) starCount.textContent = parseInt(starCount.textContent) + (isStarred ? 1 : -1);
+      Toast.show(isStarred ? 'Starred!' : 'Unstarred.', 'success');
+    }
+  } catch(e) { Toast.show('Action failed.', 'error'); }
+}
+
+// Type filter
+document.querySelector('select').addEventListener('change', function() {
+  const map = { 'All Types':'', 'Dataset':'Dataset', 'Code':'Code', 'Experiment':'Experiment Results' };
+  typeFilter = map[this.value] || '';
+  loadDatasets();
+});
+
+// Search with debounce
+let t2;
+document.getElementById('dataSearch').addEventListener('input', function() {
+  clearTimeout(t2);
+  t2 = setTimeout(() => { searchQ2 = this.value.trim(); loadDatasets(); }, 350);
+});
+
+function handleDataFile(input) {
+  const file = input.files[0];
+  if (file) document.getElementById('dataFileName').textContent = '\u2713 ' + file.name + ' (' + (file.size/1024/1024).toFixed(2) + ' MB)';
+}
+
+// Upload dataset with optional file
+async function uploadDataset() {
+  const title   = document.getElementById('dataTitleInput')?.value?.trim();
+  const desc    = document.getElementById('dataDescInput')?.value?.trim();
+  const type    = document.getElementById('dataTypeSelect')?.value;
+  const license = document.getElementById('dataLicenseSelect')?.value;
+  const tagsRaw = document.getElementById('dataTagsInput')?.value || '';
+  const tags    = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+  const fileInput = document.getElementById('dataFileInput');
+  const file      = fileInput?.files[0];
+
+  if (!title) { Toast.show('Please enter a dataset title.', 'error'); return; }
+
+  const btn = document.getElementById('dataUploadBtn');
+  btn.innerHTML = 'Uploading…'; btn.disabled = true;
+
+  try {
+    let res;
+    if (file) {
+      const fd = new FormData();
+      fd.append('title', title); fd.append('description', desc || '');
+      fd.append('type', type); fd.append('license', license);
+      fd.append('tags', JSON.stringify(tags)); fd.append('file', file);
+      res = await fetch(API + '/datasets/index.php', { method:'POST', credentials:'include', body: fd });
+    } else {
+      res = await fetch(API + '/datasets/index.php', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, description: desc, type, license, tags })
+      });
+    }
+    const json = await res.json();
+    if (json.success) {
+      Modal.close('uploadDataModal');
+      Toast.show('Dataset uploaded! +30 reputation points.', 'success');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('dataFileName').textContent = '';
+      document.getElementById('dataTitleInput').value = '';
+      loadDatasets();
+    } else { Toast.show(json.message || 'Upload failed.', 'error'); }
+  } catch(e) { Toast.show('Connection error.', 'error'); }
+  finally { btn.innerHTML = 'Upload'; btn.disabled = false; }
+}
+
+loadDatasets();
+</script>
+</body>
+</html>
