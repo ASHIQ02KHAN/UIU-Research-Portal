@@ -535,7 +535,7 @@ http://localhost:8080/uiu-portal/auth/login.html
 
 | Field | Value |
 |---|---|
-| Email | `rafsan@uiu.ac.bd` |
+| Email | `ashiq@uiu.ac.bd` |
 | Password | `password` |
 
 > **Note:** If Apache is running on port 80, replace `8080` with `80` in all URLs above. The app auto-detects the port.
@@ -550,29 +550,10 @@ All configuration lives in `config/constants.php`. Key settings:
 // Timezone (change for your region)
 date_default_timezone_set('Asia/Dhaka');
 
-// Debug mode — set false in production
-define('DEBUG_MODE', true);
-
-// File upload limits
-define('MAX_FILE_SIZE', 50 * 1024 * 1024);  // 50 MB
-
-// Session lifetime
-define('SESSION_LIFETIME', 60 * 60 * 24 * 7);  // 7 days
-
 // Allowed email domains for registration
 define('ALLOWED_EMAIL_DOMAINS', ['uiu.ac.bd', 'uiu.edu.bd']);
 ```
 
-**To change the database credentials**, edit `config/db.php`:
-
-```php
-private static function createConnection(): PDO {
-    $dsn  = 'mysql:host=localhost;dbname=uiu_portal;charset=utf8mb4';
-    $user = 'root';      // ← your MySQL username
-    $pass = '';          // ← your MySQL password
-    ...
-}
-```
 
 ### Upload Directory Permissions
 
@@ -588,27 +569,6 @@ On Windows XAMPP this is typically handled automatically.
 
 ---
 
-## 📸 Screenshots
-
-### Login Page
-> Clean authentication portal with UIU branding, demo login button, and form validation.
-
-### Dashboard
-> Personalized stats cards, project progress overview, activity feed, and upcoming deadlines.
-
-### Project Kanban Board
-> Drag-and-drop task management across Todo / In Progress / Done columns with real-time DB sync.
-
-### Messages
-> Two-pane chat interface with conversation list, message thread, and 5-second message polling.
-
-### Reputation Leaderboard
-> Ranked global leaderboard with personal stats, weekly points, and full history.
-
-### Innovation Hub
-> Community-driven idea board with upvoting, skill tagging, and collaboration requests.
-
----
 
 ## 🏆 Reputation System
 
@@ -703,6 +663,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## 👨‍💻 Authors
 
 Built with ❤️ for the UIU research community.
+Md. Ashiquzzaman Khan 
 
 ---
 
