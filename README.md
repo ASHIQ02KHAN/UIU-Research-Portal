@@ -662,8 +662,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## 👨‍💻 Authors
 
-Built with ❤️ for the UIU research community.
-Md. Ashiquzzaman Khan 
+Built with ❤️ for the UIU research community -Md. Ashiquzzaman Khan 
 
 ---
 
